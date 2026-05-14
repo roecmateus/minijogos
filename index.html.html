@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tempo Certo 🍕</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --orange:#FF6B35;--green:#06D6A0;--pink:#FF4D8D;--purple:#A855F7;--blue:#3B82F6;
+    --bg:#1A1A2E;--card:#16213E;--card2:#0F3460;--text:#F0F0F0;--muted:#9CA3AF;
+    --radius:20px;--shadow:0 4px 24px rgba(0,0,0,0.5);
+  }
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overflow-x:hidden}
+  .app{max-width:420px;margin:0 auto;padding:0;min-height:100vh}
+
+  /* ---- SCREENS ---- */
+  .screen{display:none;padding:24px 18px 40px;min-height:100vh;animation:fadeIn .25s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---- HOME ---- */
+  .home-header{text-align:center;padding:40px 0 32px}
+  .home-header .emoji{font-size:56px;margin-bottom:12px;display:block}
+  .home-header h1{font-family:'Fredoka One',cursive;font-size:32px;color:var(--orange);line-height:1}
+  .home-header p{font-size:14px;color:var(--muted);margin-top:6px}
+
+  .mode-cards{display:flex;flex-direction:column;gap:16px}
+  .mode-card{background:var(--card);border-radius:var(--radius);padding:22px 20px;cursor:pointer;transition:transform .18s;border:2.5px solid transparent;display:flex;align-items:center;gap:18px}
+  .mode-card:active{transform:scale(.97)}
+  .mode-card.orange{border-color:var(--orange)}
+  .mode-card.pink{border-color:var(--pink)}
+  .mode-card .mc-icon{font-size:44px;flex-shrink:0}
+  .mode-card h2{font-family:'Fredoka One',cursive;font-size:22px;margin-bottom:3px}
+  .mode-card p{font-size:13px;color:var(--muted);line-height:1.4}
+  .mode-card .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-top:6px}
+  .badge-green{background:#0D3325;color:#06D6A0}
+  .badge-pink{background:#3A0A1E;color:#FF4D8D}
+
+  /* ---- COMMON GAME UI ---- */
+  .top-nav{display:flex;align-items:center;margin-bottom:22px}
+  .back-btn{background:none;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--muted);padding:0;display:flex;align-items:center;gap:4px}
+  .back-btn:active{opacity:.6}
+  .screen-title{font-family:'Fredoka One',cursive;font-size:18px;color:var(--muted);margin-left:12px}
+
+  .score-row{display:flex;gap:10px;margin-bottom:20px}
+  .score-pill{flex:1;background:var(--card);border-radius:14px;padding:10px;text-align:center}
+  .sp-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .sp-val{font-family:'Fredoka One',cursive;font-size:22px}
+  .sp-val.orange{color:var(--orange)}.sp-val.green{color:var(--green)}.sp-val.purple{color:var(--purple)}
+
+  .target-display{background:var(--orange);color:white;border-radius:20px;text-align:center;padding:22px;margin-bottom:18px;box-shadow:0 6px 24px rgba(255,107,53,.35)}
+  .target-display .td-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.85}
+  .target-display .td-time{font-family:'Fredoka One',cursive;font-size:60px;line-height:1.1}
+  .target-display .td-unit{font-size:14px;opacity:.85;margin-top:-4px}
+
+  .hint-text{text-align:center;font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+
+  .big-btn{width:100%;padding:18px;border-radius:18px;border:none;font-family:'Fredoka One',cursive;font-size:22px;cursor:pointer;transition:transform .12s;letter-spacing:.5px;display:block}
+  .big-btn:active{transform:scale(.97)}
+  .big-btn.orange{background:var(--orange);color:white;box-shadow:0 6px 20px rgba(255,107,53,.4)}
+  .big-btn.green{background:var(--green);color:#051a0d;box-shadow:0 6px 20px rgba(6,214,160,.3)}
+  .big-btn.pink{background:var(--pink);color:white;box-shadow:0 6px 20px rgba(255,77,141,.3)}
+  .big-btn.gray{background:var(--card2);color:var(--text)}
+  .big-btn + .big-btn{margin-top:10px}
+
+  .hold-area{background:var(--orange);border-radius:24px;padding:40px 20px;text-align:center;cursor:pointer;transition:transform .1s;box-shadow:0 6px 24px rgba(255,107,53,.4);margin-bottom:14px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .hold-area.pressing{background:#e55a25;transform:scale(.97)}
+  .hold-icon{font-size:56px;margin-bottom:10px}
+  .hold-text{font-family:'Fredoka One',cursive;font-size:24px;color:white}
+  .hold-sub{font-size:13px;color:rgba(255,255,255,.8);margin-top:5px}
+
+  .result-card{background:var(--card);border-radius:20px;padding:22px;text-align:center;margin-bottom:16px}
+  .result-emoji{font-size:56px;margin-bottom:8px}
+  .result-title{font-family:'Fredoka One',cursive;font-size:28px;margin-bottom:4px}
+  .result-times{display:flex;justify-content:center;gap:28px;margin:16px 0}
+  .rt-val{font-family:'Fredoka One',cursive;font-size:30px}
+  .rt-label{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+  .diff-bar-wrap{background:var(--card2);border-radius:10px;height:10px;overflow:hidden;margin:10px 0 4px}
+  .diff-bar{height:100%;border-radius:10px;transition:width .6s ease}
+  .diff-label{font-size:13px;font-weight:700;color:var(--muted)}
+  .pts-label{margin-top:10px;font-weight:700;font-size:15px;color:var(--green)}
+
+  /* ---- DUEL ---- */
+  .duel-setup{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+  .input-field{width:100%;background:var(--card);border:2px solid var(--card2);border-radius:14px;padding:14px 16px;font-family:'Nunito',sans-serif;font-size:18px;font-weight:700;color:var(--text);text-align:center;text-transform:uppercase;letter-spacing:4px;outline:none;transition:border-color .2s}
+  .input-field:focus{border-color:var(--orange)}
+  .input-field::placeholder{letter-spacing:1px;font-size:14px;color:var(--muted);text-transform:none}
+
+  .duel-label{font-family:'Fredoka One',cursive;font-size:16px;color:var(--muted);text-align:center;margin-bottom:6px}
+
+  .room-code-display{background:var(--card2);border-radius:16px;padding:18px;text-align:center;margin-bottom:16px}
+  .room-code-display .rcd-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .room-code-display .rcd-code{font-family:'Fredoka One',cursive;font-size:48px;color:var(--orange);letter-spacing:8px}
+  .room-code-display .rcd-hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .waiting-anim{text-align:center;padding:20px 0}
+  .waiting-dots span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--orange);margin:0 4px;animation:dot-bounce .8s infinite}
+  .waiting-dots span:nth-child(2){animation-delay:.2s}
+  .waiting-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes dot-bounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+  .waiting-text{font-size:14px;color:var(--muted);margin-top:12px}
+
+  .players-status{display:flex;gap:10px;margin-bottom:20px}
+  .player-card{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center;border:2px solid transparent;transition:border-color .3s}
+  .player-card.you{border-color:var(--orange)}
+  .player-card.opponent{border-color:var(--blue)}
+  .player-card .pc-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .player-card .pc-status{font-family:'Fredoka One',cursive;font-size:16px}
+  .pc-status.waiting{color:var(--muted)}
+  .pc-status.ready{color:var(--green)}
+  .pc-status.done{color:var(--orange)}
+
+  .duel-result{background:var(--card);border-radius:20px;padding:22px;margin-bottom:16px}
+  .duel-winner{text-align:center;margin-bottom:18px}
+  .duel-winner .trophy{font-size:52px;margin-bottom:6px}
+  .duel-winner .winner-text{font-family:'Fredoka One',cursive;font-size:26px}
+  .duel-players{display:flex;gap:12px}
+  .dp-card{flex:1;background:var(--card2);border-radius:14px;padding:14px;text-align:center;border:2px solid transparent}
+  .dp-card.winner{border-color:var(--green)}
+  .dp-card.loser{opacity:.6}
+  .dp-card .dp-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .dp-card .dp-time{font-family:'Fredoka One',cursive;font-size:24px;color:var(--orange)}
+  .dp-card .dp-diff{font-size:12px;color:var(--muted);margin-top:2px}
+  .dp-card.winner .dp-time{color:var(--green)}
+
+  .divider{display:flex;align-items:center;gap:10px;margin:16px 0}
+  .divider span{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--card2)}
+
+  .name-input-wrap{margin-bottom:16px}
+  .name-label{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px;display:block}
+  .name-input{width:100%;background:var(--card);border:2px solid var(--card2);border-radius:14px;padding:12px 16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:var(--text);outline:none;transition:border-color .2s}
+  .name-input:focus{border-color:var(--pink)}
+
+  .countdown-display{text-align:center;padding:20px 0}
+  .countdown-display .cd-num{font-family:'Fredoka One',cursive;font-size:80px;color:var(--orange);line-height:1;animation:cd-pop .4s ease}
+  @keyframes cd-pop{0%{transform:scale(1.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  .countdown-display .cd-text{font-size:14px;color:var(--muted);margin-top:8px}
+
+  /* states hidden by default */
+  [data-state]{display:none}
+  [data-state].active{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-header">
+      <span class="emoji">⏱️</span>
+      <h1>Tempo Certo</h1>
+      <p>Acerte o tempo exato sem ver o cronômetro!</p>
+    </div>
+    <div class="mode-cards">
+      <div class="mode-card orange" onclick="startSolo()">
+        <div class="mc-icon">🎯</div>
+        <div>
+          <h2 style="color:var(--orange)">Modo Solo</h2>
+          <p>Jogue sozinho e tente bater seu próprio recorde!</p>
+          <span class="badge badge-green">1 jogador</span>
+        </div>
+      </div>
+      <div class="mode-card pink" onclick="showScreen('screen-duel-setup')">
+        <div class="mc-icon">⚔️</div>
+        <div>
+          <h2 style="color:var(--pink)">Modo Duelo</h2>
+          <p>Desafie alguém na mesa! Quem chegar mais perto vence!</p>
+          <span class="badge badge-pink">2 jogadores</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLO GAME -->
+  <div class="screen" id="screen-solo">
+    <div class="top-nav">
+      <button class="back-btn" onclick="goHome()">← Início</button>
+      <span class="screen-title">⏱️ Modo Solo</span>
+    </div>
+    <div class="score-row">
+      <div class="score-pill"><div class="sp-label">Rodada</div><div class="sp-val orange" id="s-round">1</div></div>
+      <div class="score-pill"><div class="sp-label">Melhor</div><div class="sp-val green" id="s-best">—</div></div>
+      <div class="score-pill"><div class="sp-label">Pontos</div><div class="sp-val purple" id="s-points">0</div></div>
+    </div>
+
+    <div data-state="ready" id="s-state-ready">
+      <div class="target-display">
+        <div class="td-label">Acerte exatamente</div>
+        <div class="td-time" id="s-target-num">3</div>
+        <div class="td-unit" id="s-target-unit">segundos</div>
+      </div>
+      <p class="hint-text">Memorize o tempo, toque em Pronto<br>e segure o botão!</p>
+      <button class="big-btn orange" onclick="soloStartHolding()">✅ Pronto! Vou tentar</button>
+    </div>
+
+    <div data-state="holding" id="s-state-holding">
+      <div class="target-display" style="margin-bottom:14px">
+        <div class="td-label">Meta</div>
+        <div class="td-time" id="s-hold-num">3</div>
+        <div class="td-unit" id="s-hold-unit">segundos</div>
+      </div>
+      <div class="hold-area" id="s-hold-btn"
+        onpointerdown="soloPress(event,true)"
+        onpointerup="soloPress(event,false)"
+        ontouchstart="soloPress(event,true)"
+        ontouchend="soloPress(event,false)">
+        <div class="hold-icon">👆</div>
+        <div class="hold-text">Segure aqui!</div>
+        <div class="hold-sub">Solte quando o tempo passar</div>
+      </div>
+      <p class="hint-text">Pressione e segure — solte quando achar que o tempo passou!</p>
+    </div>
+
+    <div data-state="result" id="s-state-result">
+      <div class="result-card">
+        <div class="result-emoji" id="s-res-emoji">🎯</div>
+        <div class="result-title" id="s-res-title">Incrível!</div>
+        <div class="result-times">
+          <div>
+            <div class="rt-val" style="color:var(--orange)" id="s-res-target">3.0s</div>
+            <div class="rt-label">META</div>
+          </div>
+          <div style="font-size:22px;color:#444;align-self:center">vs</div>
+          <div>
+            <div class="rt-val" style="color:var(--purple)" id="s-res-got">3.1s</div>
+            <div class="rt-label">SEU TEMPO</div>
+          </div>
+        </div>
+        <div class="diff-bar-wrap"><div class="diff-bar" id="s-res-bar"></div></div>
+        <div class="diff-label" id="s-res-diff">0.1s de diferença</div>
+        <div class="pts-label" id="s-res-pts"></div>
+      </div>
+      <button class="big-btn orange" onclick="soloNextRound()">🎲 Sortear novo tempo</button>
+    </div>
+  </div>
+
+  <!-- DUEL SETUP -->
+  <div class="screen" id="screen-duel-setup">
+    <div class="top-nav">
+      <button class="back-btn" onclick="goHome()">← Início</button>
+      <span class="screen-title">⚔️ Modo Duelo</span>
+    </div>
+
+    <div class="name-input-wrap">
+      <span class="name-label">Seu nome</span>
+      <input class="name-input" id="player-name-input" type="text" placeholder="Ex: João" maxlength="12">
+    </div>
+
+    <button class="big-btn pink" onclick="duelCreate()" style="margin-bottom:10px">⚔️ Criar sala</button>
+    <div class="divider"><span>ou</span></div>
+    <p class="duel-label">Entrar em uma sala existente</p>
+    <input class="input-field" id="join-code-input" type="text" placeholder="Digite o código" maxlength="4">
+    <button class="big-btn gray" onclick="duelJoin()" style="margin-top:10px">🚪 Entrar na sala</button>
+  </div>
+
+  <!-- DUEL WAITING (criador) -->
+  <div class="screen" id="screen-duel-waiting">
+    <div class="top-nav">
+      <button class="back-btn" onclick="duelLeave()">← Sair</button>
+      <span class="screen-title">⚔️ Aguardando...</span>
+    </div>
+    <div class="room-code-display">
+      <div class="rcd-label">Código da sala</div>
+      <div class="rcd-code" id="room-code-display">----</div>
+      <div class="rcd-hint">Passe este código para o outro jogador</div>
+    </div>
+    <div class="waiting-anim">
+      <div class="waiting-dots"><span></span><span></span><span></span></div>
+      <div class="waiting-text">Aguardando o outro jogador entrar...</div>
+    </div>
+  </div>
+
+  <!-- DUEL COUNTDOWN -->
+  <div class="screen" id="screen-duel-countdown">
+    <div class="top-nav">
+      <button class="back-btn" onclick="duelLeave()">← Sair</button>
+      <span class="screen-title">⚔️ Preparar...</span>
+    </div>
+    <div class="target-display" style="margin-bottom:20px">
+      <div class="td-label">Acerte exatamente</div>
+      <div class="td-time" id="d-target-num">3</div>
+      <div class="td-unit" id="d-target-unit">segundos</div>
+    </div>
+    <div class="countdown-display">
+      <div class="cd-num" id="cd-number">3</div>
+      <div class="cd-text">O duelo começa em...</div>
+    </div>
+  </div>
+
+  <!-- DUEL PLAYING -->
+  <div class="screen" id="screen-duel-playing">
+    <div class="top-nav">
+      <button class="back-btn" onclick="duelLeave()">← Sair</button>
+      <span class="screen-title">⚔️ Duelo!</span>
+    </div>
+    <div class="players-status">
+      <div class="player-card you">
+        <div class="pc-name">Você</div>
+        <div class="pc-status waiting" id="d-you-status">Jogando...</div>
+      </div>
+      <div class="player-card opponent">
+        <div class="pc-name" id="d-opp-name">Oponente</div>
+        <div class="pc-status waiting" id="d-opp-status">Jogando...</div>
+      </div>
+    </div>
+    <div class="target-display" style="margin-bottom:14px">
+      <div class="td-label">Meta</div>
+      <div class="td-time" id="d-hold-num">3</div>
+      <div class="td-unit" id="d-hold-unit">segundos</div>
+    </div>
+    <div class="hold-area" id="d-hold-btn"
+      onpointerdown="duelPress(event,true)"
+      onpointerup="duelPress(event,false)"
+      ontouchstart="duelPress(event,true)"
+      ontouchend="duelPress(event,false)">
+      <div class="hold-icon" id="d-hold-icon">👆</div>
+      <div class="hold-text" id="d-hold-text">Segure aqui!</div>
+      <div class="hold-sub" id="d-hold-sub">Solte quando o tempo passar</div>
+    </div>
+    <p class="hint-text" id="d-hint-text">Pressione e segure — solte quando achar que o tempo passou!</p>
+  </div>
+
+  <!-- DUEL RESULT -->
+  <div class="screen" id="screen-duel-result">
+    <div class="top-nav">
+      <button class="back-btn" onclick="duelLeave()">← Início</button>
+      <span class="screen-title">⚔️ Resultado</span>
+    </div>
+    <div class="duel-result">
+      <div class="duel-winner">
+        <div class="trophy" id="d-trophy">🏆</div>
+        <div class="winner-text" id="d-winner-text">João venceu!</div>
+      </div>
+      <div class="duel-players">
+        <div class="dp-card" id="d-res-you">
+          <div class="dp-name">Você</div>
+          <div class="dp-time" id="d-res-you-time">3.10s</div>
+          <div class="dp-diff" id="d-res-you-diff">+0.10s</div>
+        </div>
+        <div class="dp-card" id="d-res-opp">
+          <div class="dp-name" id="d-res-opp-name">Oponente</div>
+          <div class="dp-time" id="d-res-opp-time">3.05s</div>
+          <div class="dp-diff" id="d-res-opp-diff">+0.05s</div>
+        </div>
+      </div>
+    </div>
+    <button class="big-btn pink" onclick="duelRematch()">🔄 Revanche!</button>
+    <button class="big-btn gray" onclick="duelLeave()" style="margin-top:10px">🏠 Ir para o início</button>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, remove, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyALog-MBG0q38AYo2I28Qfb6jugGRzgx1w",
+  authDomain: "minijogos-9ea78.firebaseapp.com",
+  databaseURL: "https://minijogos-9ea78-default-rtdb.firebaseio.com",
+  projectId: "minijogos-9ea78",
+  storageBucket: "minijogos-9ea78.firebasestorage.app",
+  messagingSenderId: "857564678537",
+  appId: "1:857564678537:web:a50b9d93024ff64eb83958"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getDatabase(firebaseApp);
+
+// ===================== UTILS =====================
+const TARGETS = [1.5, 2, 3, 4, 5, 6, 7, 8, 10];
+
+function randTarget() {
+  return TARGETS[Math.floor(Math.random() * TARGETS.length)];
+}
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showState(prefix, state) {
+  document.querySelectorAll(`[data-state]`).forEach(el => {
+    if(el.id.startsWith(prefix)) el.classList.toggle('active', el.id === `${prefix}-${state}`);
+  });
+}
+function getPlayerName() {
+  const v = document.getElementById('player-name-input').value.trim();
+  return v || 'Jogador';
+}
+
+window.goHome = function() {
+  duelCleanup();
+  soloReset();
+  showScreen('screen-home');
+};
+window.showScreen = showScreen;
+
+// ===================== SOLO =====================
+let sTarget = 3000, sSt = 0, sRunning = false, sPressed = false;
+let sRound = 1, sPoints = 0, sBest = null;
+
+window.startSolo = function() {
+  soloReset();
+  showScreen('screen-solo');
+};
+
+function soloReset() {
+  sRound = 1; sPoints = 0; sBest = null; sRunning = false; sPressed = false;
+  soloUpdateUI();
+  soloPick();
+  showState('s-state', 'ready');
+}
+
+function soloUpdateUI() {
+  document.getElementById('s-round').textContent = sRound;
+  document.getElementById('s-points').textContent = sPoints;
+  document.getElementById('s-best').textContent = sBest !== null ? sBest + '%' : '—';
+}
+
+function soloPick() {
+  const t = randTarget();
+  sTarget = t * 1000;
+  const d = t % 1 === 0 ? t.toString() : t.toFixed(1);
+  const u = t === 1 ? 'segundo' : 'segundos';
+  document.getElementById('s-target-num').textContent = d;
+  document.getElementById('s-target-unit').textContent = u;
+  document.getElementById('s-hold-num').textContent = d;
+  document.getElementById('s-hold-unit').textContent = u;
+}
+
+window.soloStartHolding = function() {
+  sRunning = true; sPressed = false;
+  showState('s-state', 'holding');
+};
+
+window.soloPress = function(e, down) {
+  e.preventDefault();
+  const btn = document.getElementById('s-hold-btn');
+  if(down) {
+    if(!sRunning || sPressed) return;
+    sPressed = true; sSt = performance.now();
+    btn.classList.add('pressing');
+  } else {
+    if(!sRunning || !sPressed) return;
+    sPressed = false; sRunning = false;
+    btn.classList.remove('pressing');
+    const elapsed = performance.now() - sSt;
+    soloShowResult(elapsed);
+  }
+};
+
+function soloShowResult(elapsed) {
+  const diff = Math.abs(elapsed - sTarget);
+  const pct = Math.max(0, 100 - Math.round((diff / sTarget) * 100));
+  let pts = diff<100?50:diff<300?30:diff<600?20:diff<1000?10:5;
+  sPoints += pts;
+  if(sBest === null || pct > sBest) sBest = pct;
+  soloUpdateUI();
+
+  let emoji, title, color;
+  if(diff<100){emoji='🎯';title='PERFEITO!';color='#06D6A0';}
+  else if(diff<300){emoji='🔥';title='Incrível!';color='#3B82F6';}
+  else if(diff<700){emoji='👍';title='Boa!';color='#F59E0B';}
+  else if(diff<1500){emoji='🙂';title='Quase lá!';color='#FF6B35';}
+  else{emoji='😅';title='Tente de novo!';color='#EF4444';}
+
+  document.getElementById('s-res-emoji').textContent = emoji;
+  document.getElementById('s-res-title').textContent = title;
+  document.getElementById('s-res-target').textContent = (sTarget/1000).toFixed(1) + 's';
+  document.getElementById('s-res-got').textContent = (elapsed/1000).toFixed(2) + 's';
+  document.getElementById('s-res-diff').textContent = (diff/1000).toFixed(2) + 's de diferença';
+  document.getElementById('s-res-pts').textContent = '+' + pts + ' pontos! 🎉';
+  const bar = document.getElementById('s-res-bar');
+  bar.style.background = color; bar.style.width = '0%';
+  setTimeout(() => bar.style.width = pct + '%', 100);
+  showState('s-state', 'result');
+}
+
+window.soloNextRound = function() {
+  sRound++;
+  soloUpdateUI();
+  soloPick();
+  showState('s-state', 'ready');
+};
+
+// ===================== DUEL =====================
+let dRoomCode = null, dIsHost = false, dMyName = '', dTarget = 3000;
+let dPressed = false, dSt = 0, dDone = false;
+let dRoomRef = null, dListener = null, dCountdownTimer = null;
+
+function duelCleanup() {
+  if(dListener && dRoomRef) { off(dRoomRef); dListener = null; }
+  if(dCountdownTimer) { clearInterval(dCountdownTimer); dCountdownTimer = null; }
+  dRoomCode = null; dIsHost = false; dPressed = false; dDone = false;
+}
+
+window.duelCreate = async function() {
+  dMyName = getPlayerName();
+  const code = genCode();
+  const target = randTarget();
+  dRoomCode = code;
+  dIsHost = true;
+  dTarget = target * 1000;
+  dRoomRef = ref(db, 'rooms/' + code);
+
+  await set(dRoomRef, {
+    host: dMyName,
+    target: target,
+    status: 'waiting',
+    created: Date.now()
+  });
+
+  document.getElementById('room-code-display').textContent = code;
+  showScreen('screen-duel-waiting');
+  duelListen();
+};
+
+window.duelJoin = async function() {
+  dMyName = getPlayerName();
+  const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+  if(code.length !== 4) { alert('Digite um código de 4 letras!'); return; }
+
+  const snap = await get(ref(db, 'rooms/' + code));
+  if(!snap.exists()) { alert('Sala não encontrada! Verifique o código.'); return; }
+  const room = snap.val();
+  if(room.status !== 'waiting') { alert('Esta sala já está em andamento!'); return; }
+
+  dRoomCode = code;
+  dIsHost = false;
+  dTarget = room.target * 1000;
+  dRoomRef = ref(db, 'rooms/' + code);
+
+  await update(dRoomRef, { guest: dMyName, status: 'countdown' });
+  showScreen('screen-duel-countdown');
+  duelSetupCountdown(room.target, room.host);
+  duelListen();
+};
+
+function duelListen() {
+  if(dListener) off(dRoomRef);
+  dListener = onValue(dRoomRef, (snap) => {
+    if(!snap.exists()) return;
+    const room = snap.val();
+
+    // Host espera guest entrar
+    if(dIsHost && room.status === 'countdown') {
+      showScreen('screen-duel-countdown');
+      duelSetupCountdown(room.target, room.guest);
+    }
+
+    // Ambos jogando — atualiza status do oponente
+    if(room.status === 'playing') {
+      const oppKey = dIsHost ? 'guest_done' : 'host_done';
+      const oppName = dIsHost ? room.guest : room.host;
+      document.getElementById('d-opp-name').textContent = oppName || 'Oponente';
+      document.getElementById('d-res-opp-name').textContent = oppName || 'Oponente';
+      if(room[oppKey]) {
+        document.getElementById('d-opp-status').textContent = '✅ Feito!';
+        document.getElementById('d-opp-status').className = 'pc-status done';
+      }
+    }
+
+    // Resultado disponível
+    if(room.status === 'result' && room.host_elapsed !== undefined && room.guest_elapsed !== undefined) {
+      duelShowResult(room);
+    }
+  });
+}
+
+function duelSetupCountdown(targetVal, opponentName) {
+  const t = targetVal;
+  const d = t % 1 === 0 ? t.toString() : t.toFixed(1);
+  const u = t === 1 ? 'segundo' : 'segundos';
+  document.getElementById('d-target-num').textContent = d;
+  document.getElementById('d-target-unit').textContent = u;
+  document.getElementById('d-hold-num').textContent = d;
+  document.getElementById('d-hold-unit').textContent = u;
+
+  let count = 3;
+  const cdEl = document.getElementById('cd-number');
+  cdEl.textContent = count;
+
+  if(dCountdownTimer) clearInterval(dCountdownTimer);
+  dCountdownTimer = setInterval(async () => {
+    count--;
+    if(count > 0) {
+      cdEl.style.animation = 'none';
+      void cdEl.offsetWidth;
+      cdEl.style.animation = '';
+      cdEl.textContent = count;
+    } else {
+      clearInterval(dCountdownTimer);
+      dCountdownTimer = null;
+      cdEl.textContent = '🚀';
+      await update(dRoomRef, { status: 'playing' });
+      setTimeout(() => {
+        dDone = false; dPressed = false;
+        const oppName = opponentName || 'Oponente';
+        document.getElementById('d-opp-name').textContent = oppName;
+        document.getElementById('d-res-opp-name').textContent = oppName;
+        document.getElementById('d-you-status').textContent = 'Jogando...';
+        document.getElementById('d-you-status').className = 'pc-status waiting';
+        document.getElementById('d-opp-status').textContent = 'Jogando...';
+        document.getElementById('d-opp-status').className = 'pc-status waiting';
+        document.getElementById('d-hold-icon').textContent = '👆';
+        document.getElementById('d-hold-text').textContent = 'Segure aqui!';
+        document.getElementById('d-hold-sub').textContent = 'Solte quando o tempo passar';
+        showScreen('screen-duel-playing');
+      }, 600);
+    }
+  }, 1000);
+}
+
+window.duelPress = function(e, down) {
+  e.preventDefault();
+  if(dDone) return;
+  const btn = document.getElementById('d-hold-btn');
+  if(down) {
+    if(dPressed) return;
+    dPressed = true; dSt = performance.now();
+    btn.classList.add('pressing');
+  } else {
+    if(!dPressed) return;
+    dPressed = false;
+    btn.classList.remove('pressing');
+    const elapsed = performance.now() - dSt;
+    dDone = true;
+
+    document.getElementById('d-you-status').textContent = '✅ Feito!';
+    document.getElementById('d-you-status').className = 'pc-status done';
+    document.getElementById('d-hold-icon').textContent = '⏳';
+    document.getElementById('d-hold-text').textContent = 'Aguardando oponente...';
+    document.getElementById('d-hold-sub').textContent = '';
+    document.getElementById('d-hint-text').textContent = '';
+
+    const myKey = dIsHost ? 'host_elapsed' : 'guest_elapsed';
+    const myDone = dIsHost ? 'host_done' : 'guest_done';
+    update(dRoomRef, { [myKey]: elapsed, [myDone]: true }).then(async () => {
+      const snap = await get(dRoomRef);
+      const room = snap.val();
+      if(room.host_elapsed !== undefined && room.guest_elapsed !== undefined) {
+        await update(dRoomRef, { status: 'result' });
+      }
+    });
+  }
+};
+
+function duelShowResult(room) {
+  off(dRoomRef); dListener = null;
+
+  const target = room.target * 1000;
+  const hElapsed = room.host_elapsed;
+  const gElapsed = room.guest_elapsed;
+  const hDiff = Math.abs(hElapsed - target);
+  const gDiff = Math.abs(gElapsed - target);
+
+  const youElapsed = dIsHost ? hElapsed : gElapsed;
+  const oppElapsed = dIsHost ? gElapsed : hElapsed;
+  const youDiff = dIsHost ? hDiff : gDiff;
+  const oppDiff = dIsHost ? gDiff : hDiff;
+  const youName = dMyName || 'Você';
+  const oppName = (dIsHost ? room.guest : room.host) || 'Oponente';
+
+  const youWon = youDiff <= oppDiff;
+  const tie = youDiff === oppDiff;
+
+  document.getElementById('d-trophy').textContent = tie ? '🤝' : youWon ? '🏆' : '😅';
+  document.getElementById('d-winner-text').textContent = tie ? 'Empate!' : youWon ? youName + ' venceu!' : oppName + ' venceu!';
+
+  document.getElementById('d-res-you-time').textContent = (youElapsed/1000).toFixed(2) + 's';
+  document.getElementById('d-res-you-diff').textContent = (youDiff >= 0 ? '+' : '') + (youDiff/1000).toFixed(2) + 's de diferença';
+  document.getElementById('d-res-opp-time').textContent = (oppElapsed/1000).toFixed(2) + 's';
+  document.getElementById('d-res-opp-diff').textContent = (oppDiff >= 0 ? '+' : '') + (oppDiff/1000).toFixed(2) + 's de diferença';
+  document.getElementById('d-res-opp-name').textContent = oppName;
+
+  const youCard = document.getElementById('d-res-you');
+  const oppCard = document.getElementById('d-res-opp');
+  youCard.className = 'dp-card ' + (tie ? '' : youWon ? 'winner' : 'loser');
+  oppCard.className = 'dp-card ' + (tie ? '' : youWon ? 'loser' : 'winner');
+
+  showScreen('screen-duel-result');
+}
+
+window.duelRematch = async function() {
+  if(!dRoomCode) { goHome(); return; }
+  const myName = dMyName;
+  const wasHost = dIsHost;
+  duelCleanup();
+
+  if(wasHost) {
+    document.getElementById('player-name-input').value = myName;
+    document.getElementById('join-code-input').value = '';
+    showScreen('screen-duel-setup');
+  } else {
+    document.getElementById('player-name-input').value = myName;
+    showScreen('screen-duel-setup');
+  }
+};
+
+window.duelLeave = function() {
+  if(dRoomCode && dIsHost) remove(ref(db, 'rooms/' + dRoomCode));
+  duelCleanup();
+  goHome();
+};
+
+// Limpa salas antigas ao iniciar
+window.addEventListener('load', async () => {
+  const roomsRef = ref(db, 'rooms');
+  const snap = await get(roomsRef);
+  if(snap.exists()) {
+    const rooms = snap.val();
+    const now = Date.now();
+    for(const code in rooms) {
+      if(now - (rooms[code].created || 0) > 3600000) {
+        remove(ref(db, 'rooms/' + code));
+      }
+    }
+  }
+});
+
+document.addEventListener('touchstart', e => {
+  if(e.target.tagName === 'BUTTON') e.preventDefault();
+}, {passive: false});
+</script>
+</body>
+</html>
